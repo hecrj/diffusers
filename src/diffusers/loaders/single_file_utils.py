@@ -2111,6 +2111,9 @@ def is_t5_in_single_file(checkpoint):
     if "text_encoders.t5xxl.transformer.shared.weight" in checkpoint:
         return True
 
+    if "text_encoders.umt5xxl.transformer.shared.weight" in checkpoint:
+        return True
+
     return False
 
 
@@ -2118,7 +2121,10 @@ def convert_sd3_t5_checkpoint_to_diffusers(checkpoint):
     keys = list(checkpoint.keys())
     text_model_dict = {}
 
-    remove_prefixes = ["text_encoders.t5xxl.transformer."]
+    remove_prefixes = [
+        "text_encoders.t5xxl.transformer.",
+        "text_encoders.umt5xxl.transformer.",
+    ]
 
     for key in keys:
         for prefix in remove_prefixes:
@@ -3155,7 +3161,8 @@ def convert_wan_transformer_to_diffusers(checkpoint, **kwargs):
         for replace_key, rename_key in TRANSFORMER_KEYS_RENAME_DICT.items():
             new_key = new_key.replace(replace_key, rename_key)
 
-        converted_state_dict[new_key] = checkpoint.pop(key)
+        if new_key.startswith(("blocks", "condition_embedder", "patch_embedding", "proj_out", "scale_shift_table")):
+            converted_state_dict[new_key] = checkpoint.pop(key)
 
     return converted_state_dict
 
@@ -3231,6 +3238,8 @@ def convert_wan_vae_to_diffusers(checkpoint, **kwargs):
 
     # Process each key in the state dict
     for key, value in checkpoint.items():
+        key = key.removeprefix("vae.")
+
         # Handle middle block keys using the mapping
         if key in middle_key_mapping:
             new_key = middle_key_mapping[key]
@@ -3351,8 +3360,8 @@ def convert_wan_vae_to_diffusers(checkpoint, **kwargs):
             else:
                 new_key = key.replace("decoder.upsamples.", "decoder.up_blocks.")
                 converted_state_dict[new_key] = value
-        else:
-            # Keep other keys unchanged
+        elif key.startswith(("conv1", "conv2", "encoder", "decoder")):
+            # Filter out unused keys
             converted_state_dict[key] = value
 
     return converted_state_dict

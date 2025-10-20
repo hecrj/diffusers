@@ -251,6 +251,13 @@ def load_model_dict_into_meta(
                 pass
             else:
                 param = param.to(dtype)
+
+                if "weight" in param_name:
+                    scale_param_name = param_name.replace("weight", "scale_weight")
+
+                    if scale_param_name in state_dict:
+                        param = param * state_dict[scale_param_name]
+
                 set_module_kwargs["dtype"] = dtype
 
         if is_accelerate_version(">", "1.8.1"):

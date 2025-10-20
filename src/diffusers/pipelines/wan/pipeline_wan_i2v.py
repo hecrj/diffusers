@@ -22,7 +22,7 @@ from transformers import AutoTokenizer, CLIPImageProcessor, CLIPVisionModel, UMT
 
 from ...callbacks import MultiPipelineCallbacks, PipelineCallback
 from ...image_processor import PipelineImageInput
-from ...loaders import WanLoraLoaderMixin
+from ...loaders import WanLoraLoaderMixin, FromSingleFileMixin
 from ...models import AutoencoderKLWan, WanTransformer3DModel
 from ...schedulers import FlowMatchEulerDiscreteScheduler
 from ...utils import is_ftfy_available, is_torch_xla_available, logging, replace_example_docstring
@@ -124,7 +124,7 @@ def retrieve_latents(
         raise AttributeError("Could not access latents of provided encoder_output")
 
 
-class WanImageToVideoPipeline(DiffusionPipeline, WanLoraLoaderMixin):
+class WanImageToVideoPipeline(DiffusionPipeline, WanLoraLoaderMixin, FromSingleFileMixin):
     r"""
     Pipeline for image-to-video generation using Wan.
 
